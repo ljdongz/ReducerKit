@@ -1,6 +1,16 @@
-import Testing
-@testable import ReducerKit
+//
+//  Test.swift
+//  ReducerKit
+//
+//  Created by 이정동 on 11/3/25.
+//
 
-@Test func example() async throws {
-    // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+import Testing
+
+struct ReducerKitTests {
+
+    @Test func <#test function name#>() async throws {
+        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+    }
+
 }

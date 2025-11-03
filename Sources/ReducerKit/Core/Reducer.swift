@@ -53,7 +53,7 @@ import Foundation
 /// }
 /// ```
 ///
-/// - SeeAlso: ``Effect``, ``Store``, ``ObservableState``
+/// - SeeAlso: ``Effect``, ``Store``, ``ObservableState()``
 public protocol Reducer: Sendable {
     /// View에 표시될 데이터를 정의
     ///

@@ -34,7 +34,7 @@ import Foundation
 /// // 자동으로 ObservableStateProtocol 준수
 /// ```
 ///
-/// - SeeAlso: ``ObservableState``, ``Store``
+/// - SeeAlso: ``ObservableState()``, ``Store``
 public protocol ObservableStateProtocol: Equatable, Sendable {
 
     /// State의 모든 관찰 가능한 프로퍼티의 KeyPath 목록
