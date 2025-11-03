@@ -25,82 +25,91 @@ https://github.com/JDLibraries/ReducerKit
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/JDLibraries/ReducerKit", from: "1.0.0")
+    .package(url: "https://github.com/JDLibraries/ReducerKit", from: "2.0.1")
 ]
 ```
 
 ## 기본 예제
 
-### 1. State 정의
-
-```swift
-import ReducerKit
-
-@ObservableState
-struct CounterState: Equatable {
-    var count: Int = 0
-    var isLoading: Bool = false
-}
-```
-
-### 2. Action 정의
-
-```swift
-enum CounterAction: Sendable {
-    case increment
-    case decrement
-}
-```
-
-### 3. Reducer 구현
+### 1. Reducer 정의
 
 ```swift
 struct CounterReducer: Reducer {
-    typealias State = CounterState
-    typealias Action = CounterAction
+    @ObservableState
+    struct State: Equatable {
+        var count: Int = 0
+        var isLoading: Bool = false
+    }
+
+    enum Action: Sendable {
+        case incrementButtonTapped
+        case decrementButtonTapped
+        case numberFactButtonTapped
+        case numberFactResponse(String)
+    }
 
     func reduce(into state: inout State, action: Action) -> Effect<Action> {
         switch action {
-        case .increment:
+        case .incrementButtonTapped:
             state.count += 1
             return .none
 
-        case .decrement:
+        case .decrementButtonTapped:
             state.count -= 1
+            return .none
+
+        case .numberFactButtonTapped:
+            return .run { [count = state.count] send in
+                let (data, _) = try await URLSession.shared.data(
+                    from: URL(string: "http://numbersapi.com/\(count)/trivia")!
+                )
+                await send(
+                    .numberFactResponse(String(decoding: data, as: UTF8.self))
+                )
+            }
+
+        case let .numberFactResponse(fact):
+            state.numberFact = fact
             return .none
         }
     }
 }
 ```
 
-### 4. View 생성
+### 2. View 생성
 
 ```swift
 import SwiftUI
+import ReducerKit
 
 struct ContentView: View {
     @State private var store = Store(
-        initialState: CounterState(),
+        initialState: CounterReducer.State(),
         reducer: CounterReducer()
     )
 
     var body: some View {
         VStack(spacing: 40) {
             Text("\(store.count)")
-                .font(.system(size: 80, weight: .bold))
-
+        
             HStack(spacing: 16) {
                 Button("+") {
-                    store.send(.increment)
+                    store.send(.incrementButtonTapped)
                 }
 
                 Button("-") {
-                    store.send(.decrement)
+                    store.send(.decrementButtonTapped)
                 }
             }
-            .buttonStyle(.borderedProminent)
+
+            Button("Number fact") { 
+                store.send(.numberFactButtonTapped) 
+            }
+
+            if let fact = store.numberFact {
+                Text(fact)
+            }
         }
-        .padding()
     }
 }
 ```
@@ -119,4 +128,4 @@ struct ContentView: View {
 - <doc:Store>: Store의 내부 구조와 동작 원리
 - <doc:Reducer>: Reducer 작성 방법
 - <doc:Effect>: 부수 효과 처리
-- <doc:ObservableState>: @ObservableState 매크로 사용법
+- <doc:ObservableState()>: @ObservableState 매크로 사용법
