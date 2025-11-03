@@ -5,6 +5,7 @@
 //  Created by ReducerKit on 10/11/25.
 //
 
+import SwiftDiagnostics
 import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
@@ -24,7 +25,12 @@ public struct ObservableStateMacro: ExtensionMacro {
 
         // 1. struct인지 확인
         guard let structDecl = declaration.as(StructDeclSyntax.self) else {
-            throw MacroError.notAStruct
+            let diagnostic = Diagnostic(
+                node: node,
+                message: MacroError.notAStruct
+            )
+            context.diagnose(diagnostic)
+            return []
         }
 
         // 2. 저장 프로퍼티들 찾기
@@ -33,7 +39,12 @@ public struct ObservableStateMacro: ExtensionMacro {
             .filter { $0.isStoredProperty }
 
         guard !properties.isEmpty else {
-            throw MacroError.noStoredProperties
+            let diagnostic = Diagnostic(
+                node: node,
+                message: MacroError.noStoredProperties
+            )
+            context.diagnose(diagnostic)
+            return []
         }
 
         // 3. KeyPath 배열 생성
@@ -98,12 +109,12 @@ extension VariableDeclSyntax {
 
 // MARK: - Error Types
 
-enum MacroError: Error, CustomStringConvertible {
+public enum MacroError: Error, DiagnosticMessage {
     case notAStruct
     case noStoredProperties
     case invalidExtension
 
-    var description: String {
+    public var message: String {
         switch self {
         case .notAStruct:
             return "@ObservableState can only be applied to structs"
@@ -112,5 +123,13 @@ enum MacroError: Error, CustomStringConvertible {
         case .invalidExtension:
             return "Failed to generate extension code"
         }
+    }
+
+    public var diagnosticID: MessageID {
+        MessageID(domain: "ReducerKit", id: "\(self)")
+    }
+
+    public var severity: DiagnosticSeverity {
+        .error
     }
 }

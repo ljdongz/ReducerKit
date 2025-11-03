@@ -40,6 +40,7 @@ let package = Package(
         .testTarget(
             name: "ReducerKitMacrosTests",
             dependencies: [
+                "ReducerKit",
                 "ReducerKitMacros",
                 .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
             ]
