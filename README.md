@@ -67,13 +67,16 @@ https://github.com/JDLibraries/ReducerKit
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/JDLibraries/ReducerKit", from: "2.0.0")
+    .package(url: "https://github.com/JDLibraries/ReducerKit", from: "2.0.1")
 ]
 ```
 
 ## 문서
 
-ReducerKit의 완전한 API 문서는 [Swift Package Index](https://swiftpackageindex.com/JDLibraries/ReducerKit)에서 확인할 수 있습니다.
+`releases` 및 `main`에 대한 문서는 다음에서 확인할 수 있습니다:
+
+- [main](https://swiftpackageindex.com/JDLibraries/ReducerKit/main/documentation/reducerkit)
+- [2.x.x](https://swiftpackageindex.com/JDLibraries/ReducerKit/~/documentation/reducerkit)
 
 ## 핵심 개념
 
@@ -249,32 +252,21 @@ struct CounterView: View {
         VStack(spacing: 40) {
             // ✅ dynamicMemberLookup으로 직접 접근 (필수)
             Text("\(store.count)")
-                .font(.system(size: 80, weight: .bold))
 
-            HStack(spacing: 16) {
-                Button("+") {
-                    store.send(.increment)
-                }
-
-                Button("-") {
-                    store.send(.decrement)
-                }
+            HStack {
+                Button("+") { store.send(.increment) }
+                Button("-") { store.send(.decrement) }
             }
-            .buttonStyle(.borderedProminent)
 
             Button("숫자 팩트 가져오기") {
                 store.send(.numberFactButtonTapped)
             }
-            .disabled(store.isLoading)  // ✅ 필수
+            .disabled(store.isLoading)
 
-            if let fact = store.numberFact {  // ✅ 필수
+            if let fact = store.numberFact {
                 Text(fact)
-                    .padding()
-                    .background(Color.gray.opacity(0.1))
-                    .cornerRadius(10)
             }
         }
-        .padding()
     }
 }
 ```
