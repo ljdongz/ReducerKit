@@ -78,11 +78,30 @@ public final class Store<R: Reducer> where R.State: ObservableStateProtocol {
     /// Reducer의 reduce 메서드
     @ObservationIgnored
     private let reduce: (inout State, Action) -> Effect<Action>
+    
+    /// 전체 State 읽기 (읽기 전용)
+    ///
+    /// **주의**: View에서는 `@dynamicMemberLookup`을 통해 개별 프로퍼티에 접근하세요.
+    ///
+    /// 사용 사례:
+    /// - 전체 State를 함수에 전달
+    /// - 디버깅/로깅
+    /// - State 스냅샷 저장
+    public var state: State {
+        get { _state }
+    }
 
-    /// KeyPath별 Observable 버전 저장
+    /// KeyPath별 Observable 버전 저장 (내부 사용)
     ///
     /// 각 KeyPath를 개별 Observable 프로퍼티로 노출하기 위한 저장소
-    private var observableVersions: [AnyHashable: ObservableVersion] = [:]
+    private var _observableVersions: [AnyHashable: ObservableVersion] = [:]
+
+    /// KeyPath별 Observable 버전 (읽기 전용)
+    ///
+    /// 테스트 및 디버깅 목적으로 사용
+    var observableVersions: [AnyHashable: ObservableVersion] {
+        _observableVersions
+    }
 
     /// Store 초기화
     /// - Parameters:
@@ -94,20 +113,8 @@ public final class Store<R: Reducer> where R.State: ObservableStateProtocol {
 
         // 모든 KeyPath의 초기 버전 설정
         for keyPath in State._$observableKeyPaths {
-            observableVersions[AnyHashable(keyPath)] = ObservableVersion()
+            _observableVersions[AnyHashable(keyPath)] = ObservableVersion()
         }
-    }
-
-    /// 전체 State 읽기 (읽기 전용)
-    ///
-    /// **주의**: View에서는 `@dynamicMemberLookup`을 통해 개별 프로퍼티에 접근하세요.
-    ///
-    /// 사용 사례:
-    /// - 전체 State를 함수에 전달
-    /// - 디버깅/로깅
-    /// - State 스냅샷 저장
-    public var state: State {
-        get { _state }
     }
 
     /// dynamicMemberLookup을 통한 개별 프로퍼티 접근 (핵심!)
@@ -121,7 +128,7 @@ public final class Store<R: Reducer> where R.State: ObservableStateProtocol {
     /// count가 변경될 때만 해당 View가 업데이트됩니다.
     public subscript<Value>(dynamicMember keyPath: KeyPath<State, Value>) -> Value {
         // 이 KeyPath의 ObservableVersion.value를 읽음 → @Observable이 개별 관찰 등록
-        if let version = observableVersions[AnyHashable(keyPath)] {
+        if let version = _observableVersions[AnyHashable(keyPath)] {
             _ = version.value
         }
         return _state[keyPath: keyPath]
@@ -155,7 +162,7 @@ public final class Store<R: Reducer> where R.State: ObservableStateProtocol {
             // State의 hasChanged 메서드로 변경 확인
             if State.hasChanged(keyPath, from: oldState, to: newState) {
                 // ObservableVersion.value 증가 → 해당 KeyPath를 관찰하는 View만 업데이트
-                if let version = observableVersions[AnyHashable(keyPath)] {
+                if let version = _observableVersions[AnyHashable(keyPath)] {
                     version.value += 1
                 }
             }
