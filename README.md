@@ -378,14 +378,14 @@ final class CounterReducerTests: XCTestCase {
 
 ReducerKit은 단방향 데이터 플로우를 따릅니다:
 
-<img width="700" alt="111" src="https://github.com/user-attachments/assets/cc3063c2-c39d-4231-b1ba-8f82123dde92" />
+<img width="800" alt="123" src="https://github.com/user-attachments/assets/28e45880-c054-41d1-9ae0-3f7382264c9a" />
 
-1. **View**가 **Store**에 **Action**을 보냄
-2. **Store**가 현재 상태와 액션으로 **Reducer**를 호출
-3. **Reducer**가 상태를 업데이트하고 **Effect**를 반환
-4. **Store**가 **Effect**를 실행 (있는 경우)
-5. **Effect**가 비동기 작업을 수행하고 새로운 **Action**을 보냄
-6. 사이클 반복...
+1. **View**가 사용자 이벤트를 **Action**으로 변환하여 Store에 전달
+2. **Store**가 **Action**과 현재 **State**를 바탕으로 **Reducer**의 **reduce** 메서드 호출
+3. **Reducer**가 **Action**에 따라 **State**를 업데이트
+4. 변경된 **State**가 **View**에 반영되어 UI를 업데이트합니다.
+5. **Reducer**는 **reduce** 실행 결과로 **Effect**를 반환
+6. **Effect** 작업을 수행하고 새로운 **Action**을 전송 (사이클 반복)
 
 ## 모범 사례
 
