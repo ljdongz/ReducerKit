@@ -1,0 +1,270 @@
+@Tutorial(time: 15) {
+    @Intro(title: "Counter 앱 만들기") {
+        ReducerKit을 사용하여 간단하지만 완전한 기능을 갖춘 Counter 앱을 만들어봅니다.
+
+        이 튜토리얼에서는 상태 관리, 액션 처리, 비동기 작업, 그리고 테스트 작성까지
+        ReducerKit의 모든 핵심 기능을 단계별로 학습합니다.
+    }
+
+    @Section(title: "Reducer 구현하기") {
+        @ContentAndMedia {
+            Reducer의 핵심 로직을 구현합니다.
+
+            State와 Action을 정의하고, 액션이 발생했을 때 상태를 어떻게 변경할지 정의합니다.
+        }
+
+        @Steps {
+            @Step {
+                새로운 파일 `CounterReducer.swift`를 생성하고
+                ReducerKit을 import합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-01.swift")
+            }
+
+            @Step {
+                `CounterReducer` 구조체를 만들고 `Reducer` 프로토콜을 채택합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-02.swift")
+            }
+
+            @Step {
+                `State` 구조체를 정의합니다. `@ObservableState` 매크로를 사용하여
+                SwiftUI에서 자동으로 관찰 가능하도록 만듭니다.
+
+                현재는 단순히 `count` 값만 가지고 있습니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-03.swift")
+            }
+
+            @Step {
+                `Action` 열거형을 정의합니다.
+
+                사용자가 수행할 수 있는 모든 액션을 나열합니다.
+                지금은 증가와 감소 액션만 정의합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-04.swift")
+            }
+
+            @Step {
+                `reduce(into:action:)` 메서드를 구현합니다.
+
+                이 메서드는 현재 상태와 액션을 받아서 상태를 변경하고,
+                필요한 경우 Effect를 반환합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-05.swift")
+            }
+
+            @Step {
+                `increment` 액션을 처리합니다.
+
+                `state.count`를 1 증가시키고, 부수 효과가 없으므로 `.none`을 반환합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-06.swift")
+            }
+
+            @Step {
+                `decrement` 액션을 처리합니다.
+
+                `state.count`를 1 감소시킵니다. 마찬가지로 `.none`을 반환합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-01-07.swift")
+            }
+        }
+    }
+
+    @Section(title: "SwiftUI View 만들기") {
+        @ContentAndMedia {
+            사용자 인터페이스를 구축하고 Store와 연결합니다.
+
+            ReducerKit의 Store를 사용하여 상태를 관찰하고 액션을 전송합니다.
+        }
+
+        @Steps {
+            @Step {
+                `CounterView.swift` 파일을 생성하고 기본 구조를 작성합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-02-01.swift")
+            }
+
+            @Step {
+                `Store`를 생성합니다.
+
+                `@State` 프로퍼티로 Store를 선언하고,
+                초기 상태를 가진 CounterReducer로 초기화합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-02-02.swift")
+            }
+
+            @Step {
+                count 값을 표시하는 Text를 추가합니다.
+
+                **중요**: `store.count`를 사용합니다 (~~`store.state.count`가 아님~~).
+                Store의 `dynamicMemberLookup`을 통해 직접 상태 속성에 접근하면
+                SwiftUI가 변경사항을 자동으로 추적합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-02-03.swift")
+            }
+
+            @Step {
+                증가 버튼을 추가합니다.
+
+                버튼을 탭하면 `store.send(.increment)` 를 호출하여 액션을 전송합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-02-04.swift")
+            }
+
+            @Step {
+                감소 버튼을 추가하여 완성합니다.
+
+                HStack으로 두 버튼을 나란히 배치합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-02-05.swift")
+            }
+        }
+    }
+
+    @Section(title: "비동기 Effect 추가하기") {
+        @ContentAndMedia {
+            네트워크 요청과 같은 비동기 작업을 처리합니다.
+
+            Effect를 사용하여 부수 효과를 관리하고,
+            로딩 상태와 에러 처리를 구현합니다.
+        }
+
+        @Steps {
+            @Step {
+                State에 로딩 상태와 숫자 사실(number fact)을 저장할 속성을 추가합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-03-01.swift")
+            }
+
+            @Step {
+                새로운 액션들을 추가합니다.
+
+                - `numberFactButtonTapped`: 사용자가 버튼을 탭했을 때
+                - `numberFactResponse`: 네트워크 요청 결과를 받았을 때
+
+                @Code(name: "CounterReducer.swift", file: "counter-03-02.swift")
+            }
+
+            @Step {
+                `numberFactButtonTapped` 액션을 처리합니다.
+
+                로딩 상태를 `true`로 설정하고,
+                `.run` Effect를 반환하여 비동기 작업을 시작합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-03-03.swift")
+            }
+
+            @Step {
+                Effect 내부에서 네트워크 요청을 수행합니다.
+
+                numbersapi.com API를 호출하여 현재 count에 대한 재미있는 사실을 가져옵니다.
+                결과를 받으면 `send`를 통해 새로운 액션을 전송합니다.
+
+                **중요**: Effect 클로저에서 state에 직접 접근하지 말고,
+                필요한 값을 캡처하세요 (`[count = state.count]`).
+
+                @Code(name: "CounterReducer.swift", file: "counter-03-04.swift")
+            }
+
+            @Step {
+                에러 처리를 추가합니다.
+
+                `do-catch` 블록으로 네트워크 오류를 처리하고,
+                실패 시 에러 메시지를 반환합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-03-05.swift")
+            }
+
+            @Step {
+                `numberFactResponse` 액션을 처리합니다.
+
+                로딩 상태를 `false`로 설정하고,
+                받은 문자열을 `numberFact`에 저장합니다.
+
+                @Code(name: "CounterReducer.swift", file: "counter-03-06.swift")
+            }
+
+            @Step {
+                View에 "Get Number Fact" 버튼을 추가합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-03-07.swift")
+            }
+
+            @Step {
+                로딩 상태를 표시합니다.
+
+                `isLoading`이 `true`일 때 `ProgressView`를 보여줍니다.
+
+                @Code(name: "CounterView.swift", file: "counter-03-08.swift")
+            }
+
+            @Step {
+                숫자 사실을 표시하여 완성합니다.
+
+                `numberFact`이 있으면 텍스트로 표시합니다.
+
+                @Code(name: "CounterView.swift", file: "counter-03-09.swift")
+            }
+        }
+    }
+
+    @Section(title: "테스트 작성하기") {
+        @ContentAndMedia {
+            Reducer의 동작을 검증하는 유닛 테스트를 작성합니다.
+
+            ReducerKit의 순수 함수 특성 덕분에 테스트가 매우 쉽고 직관적입니다.
+        }
+
+        @Steps {
+            @Step {
+                테스트 파일을 생성하고 Swift Testing 프레임워크를 import합니다.
+
+                @Code(name: "CounterReducerTests.swift", file: "counter-04-01.swift")
+            }
+
+            @Step {
+                증가 액션을 테스트합니다.
+
+                초기 상태를 생성하고, reducer를 호출한 뒤,
+                상태가 올바르게 변경되었는지 확인합니다.
+
+                @Code(name: "CounterReducerTests.swift", file: "counter-04-02.swift")
+            }
+
+            @Step {
+                감소 액션을 테스트합니다.
+
+                @Code(name: "CounterReducerTests.swift", file: "counter-04-03.swift")
+            }
+
+            @Step {
+                로딩 상태 변경을 테스트합니다.
+
+                `numberFactButtonTapped` 액션을 보냈을 때
+                `isLoading`이 `true`로 변경되는지 확인합니다.
+
+                @Code(name: "CounterReducerTests.swift", file: "counter-04-04.swift")
+            }
+
+            @Step {
+                응답 처리를 테스트합니다.
+
+                `numberFactResponse` 액션을 보냈을 때
+                로딩이 종료되고 데이터가 저장되는지 확인합니다.
+
+                @Code(name: "CounterReducerTests.swift", file: "counter-04-05.swift")
+            }
+
+            @Step {
+                완전한 플로우를 테스트합니다.
+
+                여러 액션을 순차적으로 실행하여
+                전체 시나리오가 올바르게 동작하는지 검증합니다.
+
+                @Code(name: "CounterReducerTests.swift", file: "counter-04-06.swift")
+            }
+        }
+    }
+}

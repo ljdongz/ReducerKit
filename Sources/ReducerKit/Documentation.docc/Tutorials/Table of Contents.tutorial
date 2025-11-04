@@ -1,0 +1,16 @@
+@Tutorials(name: "ReducerKit") {
+    @Intro(title: "ReducerKit 시작하기") {
+        ReducerKit으로 강력하고 테스트 가능한 상태 관리 앱을 만드는 방법을 배워보세요.
+
+        이 튜토리얼을 통해 ReducerKit의 핵심 개념과 패턴을 익히고,
+        실제 작동하는 Counter 앱을 처음부터 끝까지 구현해볼 수 있습니다.
+    }
+
+    @Chapter(name: "기본 사항") {
+        ReducerKit의 기본 개념을 배우고 첫 번째 앱을 만들어보세요.
+
+        @Image(source: "chapter1-intro.png", alt: "ReducerKit 기본 사항")
+
+        @TutorialReference(tutorial: "doc:BuildingACounter")
+    }
+}
