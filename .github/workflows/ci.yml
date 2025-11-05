@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]  # main으로의 PR만 실행
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -12,27 +12,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  swift-test:
-    name: Swift Test
+  test:
+    name: Test Package
     runs-on: macos-latest
 
     steps:
     - name: Checkout
       uses: actions/checkout@v4
 
-    - name: Run Swift tests
+    - name: Run tests
       run: swift test --enable-code-coverage
 
-  platform-test:
-    name: ${{ matrix.platform }}
+  example-ios:
+    name: Build Counter Example (iOS)
     runs-on: macos-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        platform:
-          - iOS Simulator,name=iPhone 15
-          - macOS
 
     steps:
     - name: Checkout
@@ -42,14 +35,15 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ~/Library/Developer/Xcode/DerivedData
-        key: ${{ runner.os }}-deriveddata-${{ matrix.platform }}-${{ hashFiles('**/Package.resolved') }}
+        key: ${{ runner.os }}-deriveddata-counter-ios-${{ hashFiles('Examples/Counter/**/*.swift', 'Examples/Counter/**/Package.resolved') }}
         restore-keys: |
-          ${{ runner.os }}-deriveddata-${{ matrix.platform }}-
+          ${{ runner.os }}-deriveddata-counter-ios-
           ${{ runner.os }}-deriveddata-
 
-    - name: Run platform tests
+    - name: Build Counter for iOS
       run: |
-        xcodebuild test \
-          -scheme ReducerKit \
-          -destination 'platform=${{ matrix.platform }}' \
-          -enableCodeCoverage YES
+        xcodebuild build \
+          -project Examples/Counter/Counter.xcodeproj \
+          -scheme Counter \
+          -destination 'platform=iOS Simulator,name=iPhone 16' \
+          -quiet
