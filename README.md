@@ -47,7 +47,7 @@ ReducerKit은 단방향 데이터 플로우 패턴을 사용하여 SwiftUI 애�
 ## 요구사항
 
 - iOS 17.0+ / macOS 14.0+ / tvOS 17.0+ / watchOS 10.0+ / visionOS 1.0+
-- Swift 6.2+
+- Swift 6.0+
 - Xcode 16.0+
 
 ## 설치
