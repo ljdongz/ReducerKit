@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]  # main으로의 PR만 실행
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-test:
+    name: Swift Test
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Run Swift tests
+      run: swift test --enable-code-coverage
+
+  platform-test:
+    name: ${{ matrix.platform }}
+    runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - iOS Simulator,name=iPhone 15
+          - macOS
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Cache DerivedData
+      uses: actions/cache@v4
+      with:
+        path: ~/Library/Developer/Xcode/DerivedData
+        key: ${{ runner.os }}-deriveddata-${{ matrix.platform }}-${{ hashFiles('**/Package.resolved') }}
+        restore-keys: |
+          ${{ runner.os }}-deriveddata-${{ matrix.platform }}-
+          ${{ runner.os }}-deriveddata-
+
+    - name: Run platform tests
+      run: |
+        xcodebuild test \
+          -scheme ReducerKit \
+          -destination 'platform=${{ matrix.platform }}' \
+          -enableCodeCoverage YES
