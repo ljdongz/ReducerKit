@@ -2,7 +2,7 @@
 
 SwiftUI 애플리케이션을 위한 경량 단방향 상태 관리 라이브러리로, The Composable Architecture (TCA)에서 영감을 받았습니다.
 
-[![Swift](https://img.shields.io/badge/Swift-6.2-orange.svg)](https://swift.org)
+[![Swift](https://img.shields.io/badge/Swift-6.0-orange.svg)](https://swift.org)
 [![Platforms](https://img.shields.io/badge/Platforms-iOS%2017+%20|%20macOS%2014+%20|%20tvOS%2017+%20|%20watchOS%2010+%20|%20visionOS%201+-blue.svg)](https://developer.apple.com/xcode/)
 [![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://swift.org/package-manager/)
 
