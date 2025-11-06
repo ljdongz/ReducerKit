@@ -6,12 +6,16 @@ SwiftUI 애플리케이션을 위한 경량 단방향 상태 관리 라이브러
 [![Platforms](https://img.shields.io/badge/Platforms-iOS%2017+%20|%20macOS%2014+%20|%20tvOS%2017+%20|%20watchOS%2010+%20|%20visionOS%201+-blue.svg)](https://developer.apple.com/xcode/)
 [![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://swift.org/package-manager/)
 
+ReducerKit에 대한 상세 문서는 아래 웹 페이지에서 확인할 수 있습니다:
+- [main branch ver](https://swiftpackageindex.com/ljdongz/ReducerKit/main/documentation/reducerkit)
+- [latest release ver](https://swiftpackageindex.com/ljdongz/ReducerKit/~/documentation/reducerkit)
+
+
 ## 목차
 
 - [개요](#개요)
 - [요구사항](#요구사항)
 - [설치](#설치)
-- [문서](#문서)
 - [핵심 개념](#핵심-개념)
   - [State (상태)](#state-상태)
   - [Action (액션)](#action-액션)
@@ -70,13 +74,6 @@ dependencies: [
     .package(url: "https://github.com/JDLibraries/ReducerKit", from: "2.0.1")
 ]
 ```
-
-## 문서
-
-`releases` 및 `main`에 대한 문서는 다음에서 확인할 수 있습니다:
-
-- [main](https://swiftpackageindex.com/JDLibraries/ReducerKit/main/documentation/reducerkit)
-- [2.x.x](https://swiftpackageindex.com/JDLibraries/ReducerKit/~/documentation/reducerkit)
 
 ## 핵심 개념
 
