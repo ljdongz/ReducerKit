@@ -71,7 +71,7 @@ https://github.com/JDLibraries/ReducerKit
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/JDLibraries/ReducerKit", from: "2.0.1")
+    .package(url: "https://github.com/ljdongz/ReducerKit", from: "2.0.2")
 ]
 ```
 
