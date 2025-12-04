@@ -35,8 +35,8 @@ struct ReducerTests {
 
     // MARK: - Core Reducer Test
 
-    @Test("Reducer는 순수 함수 - 같은 입력은 항상 같은 출력을 생성")
-    func reducerPurity() throws {
+    @Test("Reducer는 결정적 - 같은 입력은 항상 같은 출력을 생성")
+    func reducerDeterminism() throws {
         let reducer = TestReducer()
 
         var state1 = TestReducer.State(count: 0)
@@ -45,7 +45,7 @@ struct ReducerTests {
         var state2 = TestReducer.State(count: 0)
         _ = reducer.reduce(into: &state2, action: .increment)
 
-        // 순수 함수: 같은 입력(count: 0, .increment) → 같은 출력(count: 1)
+        // 결정적 함수: 같은 입력(count: 0, .increment) → 같은 출력(count: 1)
         #expect(state1 == state2)
         #expect(state1.count == 1)
         #expect(state2.count == 1)
